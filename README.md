@@ -1,33 +1,38 @@
 # Bingham Plastic Fluid (BPF) for Graph-Based Semi-Supervised Node Classification
 
-This repository contains the official Python implementation, preprocessed benchmark networks, and five-fold cross-validation scripts for the Bingham Plastic Fluid (BPF) label propagation model.
+This repository contains the official Python implementation, preprocessed benchmark networks, five-fold cross-validation scripts, and summary results workbook for the Bingham Plastic Fluid (BPF) label propagation model.
 
 BPF formulates graph-based semi-supervised node classification as the steady-state flow of a viscoplastic fluid on a graph. Operating as a deterministic, hyperparameter-free three-stage pipeline, BPF combines symmetric degree normalization and zero-sum seed centering, a closed-form regularized discrete Poisson potential anchor, and an exact sparse linear program enforcing a canonical yield-stress threshold.
+
+## Where the BPF Model Is Implemented
+
+* **Main Paper Implementation (`Code/run_paper_benchmark.py` → `get_bpf_score_clean`):**  
+  The complete, self-contained **three-stage Poisson-anchored Bingham Plastic Fluid (BPF) solver** reported in the paper—comprising the closed-form zero-gauge Poisson pressure anchor, the sparse $L_1$ Bingham plug-flow linear program solved via HiGHS, and the $\frac{1}{n}P$ tie-breaking residual and simplex normalization—is implemented inside `Code/run_paper_benchmark.py` as `get_bpf_score_clean(graph_matx, train_nodes, labs, n_classes)`.
+* **Legacy Boundary-Clamped Variant (`Code/gbssl.py` → `class BPF`):**  
+  A simpler boundary-clamped $L_1$ total-variation linear programming class (`BPF`) without the Stage 1 Poisson anchor is also included in `Code/gbssl.py` alongside the classic diffusion and random-walk baselines (`LGC`, `HMN`, `PARW`, `OMNIProp`, and `CAMLP`).
 
 ## Repository Structure
 
 ```text
 BPFClassifier/
 ├── Code/
-│   ├── bpf_solver.py           # Core BPF solver and all seven baseline implementations
-│   ├── evaluate_metrics.py     # Macro-F1, Accuracy, P@k, Macro-PRA, and runtime evaluators
-│   ├── run_ckm.py              # Reproduces the CKM-Physicians five-fold benchmark
-│   ├── run_lazega.py           # Reproduces the Lazega-Law-Firm five-fold benchmark
-│   ├── run_aucs.py             # Reproduces the AUCS multiplex five-fold benchmark
-│   ├── run_polblogs.py         # Reproduces the PolBlogs five-fold benchmark
-│   ├── run_ppi.py              # Reproduces the PPI-Disease five-fold benchmark
-│   └── run_all_benchmarks.py   # Runs all five networks and outputs summary tables
+│   ├── run_paper_benchmark.py   # Main 5-fold benchmark + exact 3-stage BPF solver (get_bpf_score_clean) & L2 baselines (HMN, LGC, BHD)
+│   ├── baselines_cut_2024.py    # Cut and TV baselines: PL (2020), Rand-Mincuts (2004), MTV (2013), and GSSL (2024)
+│   ├── dataset_loaders.py       # Loaders and preprocessing routines for all five benchmark networks
+│   ├── gbssl.py                 # Legacy GBSSL baselines (LGC, HMN, PARW, OMNIProp, CAMLP) and boundary-clamped BPF class
+│   ├── ckm_physician.py         # CKM-Physicians dataset script
+│   └── multi_layer_bemchmark.py # Multi-layer network benchmark script
 ├── Datasets/
-│   ├── CKM-Physicians/         # Multi-relational social network and 5-fold splits
-│   ├── Lazega-Law-Firm/        # Organizational multi-relational network and 5-fold splits
-│   ├── AUCS/                   # Five-layer multiplex social network and 5-fold splits
-│   ├── PolBlogs/               # Political blogosphere network and 5-fold splits
-│   └── PPI-Disease/            # Scale-free biological network and 5-fold splits
-├── results/
-│   └── summary_table4.csv      # Reference benchmark results reported in the paper
-├── requirements.txt            # Required Python packages and versions
-├── LICENSE                     # MIT License
-└── README.md                   # Repository documentation
+│   ├── ckm/                     # CKM-Physicians multi-relational social network
+│   ├── lazega/                  # Lazega-Law-Firm multi-relational organizational network
+│   ├── aucs/                    # AUCS five-layer multiplex social network
+│   ├── polblogs/                # PolBlogs political blogosphere network
+│   └── ppi/                     # PPI-Disease scale-free biological network
+├── Results/
+│   └── results.xlsx             # Reference benchmark results and figures reported in the paper
+├── requirements.txt             # Required Python packages and versions
+├── LICENSE                      # MIT License
+└── README.md                    # Repository documentation
 ```
 
 ## Installation and Dependencies
@@ -42,44 +47,39 @@ source venv/bin/activate  # On Windows use: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Core dependencies include `numpy`, `scipy`, `networkx`, `scikit-learn`, and `pandas`.
+Core dependencies include `numpy`, `scipy`, `networkx`, `scikit-learn`, `pandas`, and `openpyxl` (for reading and writing `.xlsx` workbooks).
 
 ## Reproducing Paper Results
 
-Each benchmark script loads the exact stratified five-fold cross-validation splits stored in `Datasets/` and evaluates BPF alongside seven baseline methods (HMN, LGC, PL, BHD, Rand-Mincuts, MTV, and GSSL) across Macro-F1, Accuracy, Precision at $k$ ($\mathrm{P@}k$), Macro-PRA, and wall-clock runtime.
+The main script loads all five networks from `Datasets/`, runs stratified five-fold cross-validation across all eight models (`BPF`, `BHD`, `HMN`, `LGC`, `PL`, `Rand-Mincuts`, `MTV`, and `GSSL`), and evaluates Macro-F1, Accuracy, Precision at $k$ ($\mathrm{P@}k$), Macro-AUROC/PRA, and wall-clock runtime.
 
-### Run Individual Datasets
+### Run the Full Benchmark Suite
 
-```bash
-python Code/run_ckm.py
-python Code/run_lazega.py
-python Code/run_aucs.py
-python Code/run_polblogs.py
-python Code/run_ppi.py
-```
-
-### Run All Five Benchmarks
-
-To reproduce the complete experimental tables (Table 3 and Table 4) across all five networks in a single command, run:
+From the repository root, run:
 
 ```bash
-python Code/run_all_benchmarks.py
+python Code/run_paper_benchmark.py
 ```
 
-The generated summary metrics will print to the console and save automatically to `results/reproduced_summary.csv`.
+Raw per-fold metrics are saved to `results/all_folds_raw_results.csv`. All aggregated reference tables, statistical tests, and figures reported in the paper are stored in:
+
+```text
+Results/results.xlsx
+```
 
 ## Quick Usage Example
 
-You can call the deterministic BPF solver directly on any sparse adjacency matrix `W` and binary seed matrix `Y_seed` (with shape `n x C`, where unlabeled rows contain zeros):
+To run the exact three-stage BPF solver directly on any sparse symmetric adjacency matrix `W` and labeled seed indices:
 
 ```python
-import numpy as np
-from scipy import sparse
-from Code.bpf_solver import solve_bpf
+import sys
+sys.path.append("Code")
+from run_paper_benchmark import get_bpf_score_clean
 
 # W: (n, n) symmetric sparse adjacency matrix
-# Y_seed: (n, C) one-hot seed matrix for labeled nodes, zeros for unlabeled nodes
-probabilities, predicted_labels, runtime_sec = solve_bpf(W, Y_seed)
+# train_nodes: 1D array of labeled node indices
+# labs: 1D array of integer class labels (0..n_classes-1) for train_nodes
+probs, pred_labels = get_bpf_score_clean(W, train_nodes, labs, n_classes)
 ```
 
 ## Citation
