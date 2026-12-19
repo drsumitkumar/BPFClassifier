@@ -8,6 +8,7 @@ BPF formulates graph-based semi-supervised node classification as the steady-sta
 
 * **Main Paper Implementation (`Code/run_paper_benchmark.py` → `get_bpf_score_clean`):**  
   The complete, self-contained **three-stage Poisson-anchored Bingham Plastic Fluid (BPF) solver** reported in the paper—comprising the closed-form zero-gauge Poisson pressure anchor, the sparse $L_1$ Bingham plug-flow linear program solved via HiGHS, and the $\frac{1}{n}P$ tie-breaking residual and simplex normalization—is implemented inside `Code/run_paper_benchmark.py` as `get_bpf_score_clean(graph_matx, train_nodes, labs, n_classes)`.
+
 * **Legacy Boundary-Clamped Variant (`Code/gbssl.py` → `class BPF`):**  
   A simpler boundary-clamped $L_1$ total-variation linear programming class (`BPF`) without the Stage 1 Poisson anchor is also included in `Code/gbssl.py` alongside the classic diffusion and random-walk baselines (`LGC`, `HMN`, `PARW`, `OMNIProp`, and `CAMLP`).
 
@@ -16,23 +17,23 @@ BPF formulates graph-based semi-supervised node classification as the steady-sta
 ```text
 BPFClassifier/
 ├── Code/
-│   ├── run_paper_benchmark.py   # Main 5-fold benchmark + exact 3-stage BPF solver (get_bpf_score_clean) & L2 baselines (HMN, LGC, BHD)
+│   ├── CKM_Physicans.py         # CKM-Physicians script (available at timilsinamohan/BHDClassifier)
 │   ├── baselines_cut_2024.py    # Cut and TV baselines: PL (2020), Rand-Mincuts (2004), MTV (2013), and GSSL (2024)
 │   ├── dataset_loaders.py       # Loaders and preprocessing routines for all five benchmark networks
 │   ├── gbssl.py                 # Legacy GBSSL baselines (LGC, HMN, PARW, OMNIProp, CAMLP) and boundary-clamped BPF class
-│   ├── ckm_physician.py         # CKM-Physicians dataset script
-│   └── multi_layer_bemchmark.py # Multi-layer network benchmark script
+│   ├── multi_layer_benchmark.py # Multi-layer benchmark script (available at timilsinamohan/BHDClassifier)
+│   └── run_paper_benchmark.py   # Main 5-fold benchmark + exact 3-stage BPF solver (get_bpf_score_clean) & L2 baselines (HMN, LGC, BHD)
 ├── Datasets/
+│   ├── aucs/                    # AUCS five-layer multiplex social network
 │   ├── ckm/                     # CKM-Physicians multi-relational social network
 │   ├── lazega/                  # Lazega-Law-Firm multi-relational organizational network
-│   ├── aucs/                    # AUCS five-layer multiplex social network
 │   ├── polblogs/                # PolBlogs political blogosphere network
 │   └── ppi/                     # PPI-Disease scale-free biological network
 ├── Results/
 │   └── results.xlsx             # Reference benchmark results and figures reported in the paper
-├── requirements.txt             # Required Python packages and versions
 ├── LICENSE                      # MIT License
-└── README.md                    # Repository documentation
+├── README.md                    # Repository documentation
+└── requirements.txt             # Required Python packages and versions
 ```
 
 ## Installation and Dependencies
@@ -40,7 +41,7 @@ BPFClassifier/
 The codebase requires Python 3.9 or newer. Follow the steps below to clone the repository and install all required dependencies.
 
 ```bash
-git clone https://github.com/your-username/BPFClassifier.git
+git clone https://github.com/drsumitkumar/BPFClassifier.git
 cd BPFClassifier
 python -m venv venv
 source venv/bin/activate  # On Windows use: venv\Scripts\activate
@@ -81,6 +82,12 @@ from run_paper_benchmark import get_bpf_score_clean
 # labs: 1D array of integer class labels (0..n_classes-1) for train_nodes
 probs, pred_labels = get_bpf_score_clean(W, train_nodes, labs, n_classes)
 ```
+
+## Acknowledgments
+
+The Boundary Heat Diffusion (BHD) baseline comparison and dataset setup reference `CKM_Physicans.py` and `multi_layer_benchmark.py` from [timilsinamohan/BHDClassifier](https://github.com/timilsinamohan/BHDClassifier) (Timilsina et al., *Neural Networks*, 2022). Both scripts originate from that repository; please visit the original repository for their source and updates.
+
+The legacy diffusion and random-walk baselines in `Code/gbssl.py` retain their original author credit and MIT license header (Yuto Yamaguchi).
 
 ## Citation
 
