@@ -1,8 +1,7 @@
 ﻿#loads all 5 datasets, runs 5-fold Stratified Cross-Validation across all 8 models
 #(BPF, BHD, HMN, LGC, PL (2020), Randomized Mincuts (2004), MTV (2013), GSSL (Wen et al., 2024)),
-#computes all 5 metrics (Macro-F1, Accuracy, Precision@10, Macro-AUROC, Runtime), performs Wilcoxon
-#signed-rank significance tests against BPF, and saves publication-ready CSV and Markdown tables 
-#into results/
+#computes all 5 metrics (Macro-F1, Accuracy, Precision@10, Macro-AUROC, Runtime), and saves
+#publication-ready CSV and Markdown tables into results/
 
 import os
 import sys
@@ -11,7 +10,6 @@ import warnings
 import numpy as np
 import pandas as pd
 from scipy import sparse, optimize
-from scipy.stats import wilcoxon
 from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import f1_score, accuracy_score, roc_auc_score
 
